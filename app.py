@@ -12,12 +12,6 @@ CONF_THRESHOLD = 0.4
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-# ================= LOAD MODEL =================
-model = YOLO("best.pt")
-
-print("Model berhasil dimuat")
-print("Class model:", model.names)
-
 
 # ================= DATA REKOMENDASI =================
 def get_recommendation(label):
@@ -26,40 +20,41 @@ def get_recommendation(label):
 
         "Anthracnoce": {
             "nama": "Antraknosa",
-            "deskripsi": "Antraknosa adalah penyakit pada tanaman mangga yang disebabkan oleh jamur Colletotrichum gloeosporioides. Penyakit ini umumnya menyerang daun, bunga, dan buah, dengan gejala berupa bercak hitam atau coklat yang dapat meluas dan menyebabkan jaringan membusuk. Berikut merupakan rekomendasi penanganan yang dapat dilakukan untuk mengatasi penyakit tersebut.",
+            "deskripsi": "Antraknosa adalah penyakit pada tanaman mangga yang disebabkan oleh jamur Colletotrichum gloeosporioides. Penyakit ini umumnya menyerang daun, bunga, dan buah, dengan gejala berupa bercak hitam atau coklat yang dapat meluas dan menyebabkan jaringan membusuk.",
             "penanganan": [
                 "Penyemprotan fungisida seperti mancozeb, carbendazim, atau azoxystrobin.",
-                "Pengendalian biologis menggunakan agen hayati seperti Candida tropicalis atau Aureobasidium pullulans.",
-                "Perlakuan panas pascapanen dengan merendam buah dalam air panas untuk menghambat pertumbuhan jamur.",
-                "Sanitasi tanaman dengan membuang bagian yang terinfeksi untuk mencegah penyebaran."
+                "Pengendalian biologis menggunakan agen hayati.",
+                "Perlakuan panas pascapanen.",
+                "Sanitasi tanaman yang terinfeksi."
             ]
         },
 
         "Bacterial Canker": {
             "nama": "Bacterial Canker",
-            "deskripsi": "Bacterial canker merupakan penyakit yang disebabkan oleh bakteri Xanthomonas campestris yang menyerang daun, batang, dan buah mangga, dengan gejala berupa bercak hitam yang dikelilingi warna kuning serta dapat menyebabkan daun berlubang dan mengering. Berikut merupakan rekomendasi penanganan yang dapat dilakukan untuk mengatasi penyakit tersebut.",
+            "deskripsi": "Bacterial canker merupakan penyakit akibat bakteri yang menyerang daun, batang, dan buah mangga.",
             "penanganan": [
-                "Pemangkasan bagian tanaman yang terinfeksi seperti daun dan ranting.",
-                "Sanitasi kebun dengan mengumpulkan dan memusnahkan daun yang terinfeksi.",
-                "Penggunaan bakterisida seperti streptomycin atau copper oxychloride secara berkala.",
-                "Pengendalian biologis menggunakan mikroorganisme seperti Bacillus atau Pseudomonas."
+                "Pemangkasan bagian tanaman yang terinfeksi.",
+                "Sanitasi kebun secara berkala.",
+                "Penggunaan bakterisida.",
+                "Pengendalian biologis."
             ]
         },
 
         "Powdery Mildew": {
             "nama": "Powdery Mildew",
-            "deskripsi": "Powdery mildew adalah penyakit yang disebabkan oleh jamur Oidium mangiferae yang ditandai dengan lapisan putih seperti tepung pada permukaan daun dan dapat menghambat pertumbuhan tanaman. Berikut merupakan rekomendasi penanganan yang dapat dilakukan untuk mengatasi penyakit tersebut.",
+            "deskripsi": "Powdery mildew adalah penyakit jamur yang menyebabkan lapisan putih seperti tepung pada daun.",
             "penanganan": [
-                "Penyemprotan fungisida berbahan sulfur atau kalium bikarbonat.",
-                "Mengurangi kelembapan lingkungan tanaman.",
-                "Memastikan tanaman mendapatkan sinar matahari yang cukup.",
-                "Sanitasi dengan membuang bagian tanaman yang terinfeksi."
+                "Penyemprotan fungisida sulfur.",
+                "Mengurangi kelembapan lingkungan.",
+                "Memastikan sinar matahari cukup.",
+                "Membuang bagian yang terinfeksi."
             ]
         }
 
     }
 
     return data.get(label)
+
 
 # ================= HALAMAN UTAMA =================
 @app.route("/")
@@ -89,9 +84,12 @@ def predict():
 
     try:
 
+        # LOAD MODEL DI DALAM FUNCTION
+        model = YOLO("best.pt")
+
         results = model.predict(
             source=filepath,
-            conf=0.4
+            conf=CONF_THRESHOLD
         )
 
         boxes = results[0].boxes
